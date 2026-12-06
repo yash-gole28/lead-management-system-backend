@@ -16,18 +16,24 @@
     "smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
-    "express": "^5.1.0",
-    "mongoose": "^8.15.0",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
     "helmet": "^8.1.0",
+    "mongoose": "^8.15.0",
+    "multer": "^2.5.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "yauzl": "^3.4.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {
-    "typescript": "~5.8.3",
-    "tsx": "^4.19.4",
-    "@types/node": "^22.15.0",
+    "@types/cors": "^2.8.17",
     "@types/express": "^5.0.1",
-    "@types/cors": "^2.8.17"
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.15.0",
+    "@types/yauzl": "^2.10.3",
+    "tsx": "^4.19.4",
+    "typescript": "~5.8.3"
   }
 }

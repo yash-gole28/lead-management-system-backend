@@ -15,4 +15,6 @@ leadSchema.index({ userId: 1, createdAt: -1, _id: -1 });
 leadSchema.index({ userId: 1, budget: 1, _id: 1 });
 leadSchema.index({ userId: 1, status: 1 });
 leadSchema.index({ userId: 1, source: 1 });
+// Non-unique: the business rules explicitly allow duplicate phone numbers.
+leadSchema.index({ userId: 1, phone: 1 });
 export const Lead = model('Lead', leadSchema);

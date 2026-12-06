@@ -3,9 +3,16 @@ import * as leads from '../controllers/lead.controller.js';
 import * as notes from '../controllers/note.controller.js';
 import { validate } from '../middlewares/validate.js';
 import { createLeadSchema, updateLeadSchema, listSchema, leadParams, statusSchema, noteSchema } from '../validators/lead.validator.js';
+import * as leadImport from '../controllers/lead-import.controller.js';
+import { confirmSchema, previewSchema } from '../validators/lead-import.validator.js';
+import { leadUpload } from '../middlewares/lead-upload.js';
 export const leadRouter = Router();
 leadRouter.get('/', validate({ query: listSchema }), leads.list);
 leadRouter.post('/', validate({ body: createLeadSchema }), leads.create);
+// Static import routes must precede the dynamic /:id route.
+leadRouter.get('/import/template', leadImport.template);
+leadRouter.post('/import/preview', leadUpload, validate({ body: previewSchema }), leadImport.preview);
+leadRouter.post('/import', leadUpload, validate({ body: confirmSchema }), leadImport.confirm);
 leadRouter.get('/:id', validate({ params: leadParams }), leads.detail);
 leadRouter.patch('/:id', validate({ params: leadParams, body: updateLeadSchema }), leads.update);
 leadRouter.delete('/:id', validate({ params: leadParams }), leads.remove);
