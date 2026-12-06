@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import * as leads from '../controllers/lead.controller.js';
+import * as notes from '../controllers/note.controller.js';
+import { validate } from '../middlewares/validate.js';
+import { createLeadSchema, updateLeadSchema, listSchema, leadParams, statusSchema, noteSchema } from '../validators/lead.validator.js';
+export const leadRouter = Router();
+leadRouter.get('/', validate({ query: listSchema }), leads.list);
+leadRouter.post('/', validate({ body: createLeadSchema }), leads.create);
+leadRouter.get('/:id', validate({ params: leadParams }), leads.detail);
+leadRouter.patch('/:id', validate({ params: leadParams, body: updateLeadSchema }), leads.update);
+leadRouter.delete('/:id', validate({ params: leadParams }), leads.remove);
+leadRouter.patch('/:id/status', validate({ params: leadParams, body: statusSchema }), leads.status);
+leadRouter.get('/:id/notes', validate({ params: leadParams }), notes.list);
+leadRouter.post('/:id/notes', validate({ params: leadParams, body: noteSchema }), notes.create);

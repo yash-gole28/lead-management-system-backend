@@ -1,0 +1,12 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createLeadSchema, updateLeadSchema, listSchema, statusSchema, noteSchema, objectId } from '../src/validators/lead.validator.js';
+import { escapeRegex } from '../src/utils/search.js';
+import { conversionRate } from '../src/utils/metrics.js';
+const valid = { name: 'Test Prospect', phone: '6000000099', email: '', budget: 4500000, location: 'Vashi', propertyType: '2 BHK', source: 'Google' };
+test('valid lead, optional email, and trim', () => { assert.equal(createLeadSchema.parse({ ...valid, name: ' Test Prospect ' }).name, valid.name); const { email, ...withoutEmail } = valid; assert.equal(createLeadSchema.safeParse(withoutEmail).success, true); });
+test('reject invalid lead, mass assignment, and invalid partial update', () => { for (const patch of [{ phone: '123' }, { budget: -1 }, { email: 'bad' }, { propertyType: 'unknown' }, { userId: 'abc' }, { status: 'Closed' }, { budget: '200' }]) assert.equal(createLeadSchema.safeParse({ ...valid, ...patch }).success, false); assert.equal(updateLeadSchema.safeParse({}).success, false); assert.equal(updateLeadSchema.safeParse({ name: 'Changed' }).success, true); });
+test('pagination and sort validation', () => { assert.deepEqual(listSchema.parse({}), { search: '', sortBy: 'createdAt', sortOrder: 'desc', page: 1, limit: 10 }); for (const value of [{ limit: '101' }, { page: '0' }, { page: '1.1' }, { sortBy: 'phone' }, { search: ['a','b'] }, { source: 'unknown' }]) assert.equal(listSchema.safeParse(value).success, false); });
+test('status, note and ID validation', () => { assert.equal(statusSchema.safeParse({ status: 'Closed' }).success, true); assert.equal(statusSchema.safeParse({ status: 'Lost' }).success, false); assert.equal(noteSchema.safeParse({ content: '  ' }).success, false); assert.equal(noteSchema.parse({ content: ' hello ' }).content, 'hello'); assert.equal(objectId.safeParse('507f1f77bcf86cd799439011').success, true); assert.equal(objectId.safeParse('not-an-id').success, false); });
+test('regex metacharacters are literal', () => { const text = '.*[a]\\(x)?+$^{}|'; const regex = new RegExp(escapeRegex(text)); assert.equal(regex.test(text), true); assert.equal(regex.test('anything'), false); });
+test('conversion uses zero-safe rounded percent', () => { assert.equal(conversionRate(0, 0), 0); assert.equal(conversionRate(1, 3), 33.33); assert.equal(conversionRate(4, 24), 16.67); });
